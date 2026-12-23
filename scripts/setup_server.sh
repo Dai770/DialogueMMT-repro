@@ -249,9 +249,18 @@ step_env() {
     fi
 
     if ! python -c "import flash_attn" 2>/dev/null; then
-        warn "编译 flash-attn，这一步最慢（10-30 分钟）"
-        pip install flash-attn==2.5.8 --no-build-isolation \
-            || die "flash-attn 编译失败：确认 nvcc 与 torch 的 CUDA 版本一致，且 CUDA_HOME 已设置"
+        # 优先装预编译轮子（免编译，无卡模式下 0.5 核 / 2GB 也能过）；
+        # 失败再回退源码编译。架构必须对得上：cp310 + torch2.2 + cu118 + abiFALSE。
+        FA_WHL_URL=${FA_WHL_URL:-https://github.com/Dao-AILab/flash-attention/releases/download/v2.5.8/flash_attn-2.5.8+cu118torch2.2cxx11abiFALSE-cp310-cp310-linux_x86_64.whl}
+        if curl -sL --connect-timeout 10 --max-time 180 -o "$WHEEL_DIR/flash_attn.whl" "$FA_WHL_URL" && \
+           pip install -q "$WHEEL_DIR/flash_attn.whl" 2>/dev/null; then
+            ok "flash-attn 预编译轮子安装成功"
+        else
+            warn "预编译轮子不可用，回退源码编译（10-30 分钟）"
+            export MAX_JOBS=${MAX_JOBS:-1}   # 无卡模式内存小，限制并行编译
+            pip install flash-attn==2.5.8 --no-build-isolation \
+                || die "flash-attn 编译失败：确认 nvcc 与 torch 的 CUDA 版本一致，且 CUDA_HOME 已设置"
+        fi
     fi
     ok "flash-attn $(python -c 'import flash_attn;print(flash_attn.__version__)')"
 }
