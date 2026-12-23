@@ -1,0 +1,70 @@
+[
+  {
+    "id": 0,
+    "conversations": [
+      {
+        "from": "human",
+        "value": "<video>\n### context:\n<u0>speakerA : \"Oh, I know.\"\n<u1>speakerB : \"I kinda feel like it's my fault.\"\n### input:\n<u2>speakerC : \"Kind of? If you just kept this to yourself...\"\nBased on the video and the conversation context above, identify the sentiment polarity first, then the emotion of the target utterance."
+      },
+      {
+        "from": "gpt",
+        "value": "Based on the video and context, the sentiment label of the input is negative and the emotion label is sadness."
+      }
+    ],
+    "video": "videos/meld/dia001_utt002.mp4"
+  },
+  {
+    "id": 1,
+    "conversations": [
+      {
+        "from": "human",
+        "value": "### context:\n<u0>speakerA : \"Oh, I know.\"\n<u1>speakerB : \"I kinda feel like it's my fault.\"\n### input:\n<u2>speakerC : \"Kind of? If you just kept this to yourself...\"\nBased on the video and the conversation context above, identify the sentiment polarity first, then the emotion of the target utterance."
+      },
+      {
+        "from": "gpt",
+        "value": "Based on the video and context, the sentiment label of the input is positive and the emotion label is joyful."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "conversations": [
+      {
+        "from": "human",
+        "value": "<image>\nWhat facial expression is shown by the person in the image?"
+      },
+      {
+        "from": "gpt",
+        "value": "The facial expression is fear."
+      }
+    ],
+    "image": "images/affectnet/000001.jpg"
+  },
+  {
+    "id": 3,
+    "conversations": [
+      {
+        "from": "human",
+        "value": "### context:\n<u0>speakerA : \"Oh, I know.\"\n<u1>speakerB : \"I kinda feel like it's my fault.\"\n### input:\n<u2>speakerC : \"Kind of? If you just kept this to yourself...\"\nParse the dialogue discourse structure. Output the utterance entities and the dependency triples in code-like format."
+      },
+      {
+        "from": "gpt",
+        "value": "GraphName=\"dialogue-structure\"\nentity_list=[\"<u0>\", \"<u1>\", \"<u2>\"]\ntriple_list=[\"<u0> -> <u1> [relation='Comment']\", \"<u1> -> <u2> [relation='Elaboration']\"]"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "conversations": [
+      {
+        "from": "human",
+        "value": "<video>\nDescribe the active speaker in the video, including gender, age, appearance, attire, and actions, then state the emotion shown by this speaker."
+      },
+      {
+        "from": "gpt",
+        "value": "The speaker in the video is a woman. She is young, with long brown hair, wearing a black shirt. The facial expression of the active speaker is neutral."
+      }
+    ],
+    "video": "videos/meld/dia001_utt002.mp4"
+  }
+]

@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# 大文件 / 数据（不入库）
+data/raw/
+data/processed/
+*.mp4
+*.zip
+*.tar.gz
+*.log
+work_dirs/
+ckpt/
+dist/
+
+# 系统
+.DS_Store
+Thumbs.db
