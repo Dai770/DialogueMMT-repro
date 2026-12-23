@@ -399,10 +399,13 @@ def chk(name, cond, hint=""):
     ok = ok and cond
 
 import torch
-chk("torch 可用", torch.cuda.is_available(), "驱动/CUDA 不匹配")
 if torch.cuda.is_available():
+    chk("torch 可用", True)
     print(f"    GPU: {torch.cuda.get_device_name(0)}  "
           f"{torch.cuda.get_device_properties(0).total_memory/1024**3:.0f} GB")
+else:
+    # 无卡模式只做环境与文件准备，开卡后再复跑一次 check
+    print("  ! 无卡模式：GPU 不可用，跳过显卡检查（开卡后再 bash setup_server.sh check）")
 try:
     import deepspeed; chk("deepspeed", True)
 except Exception as e: chk("deepspeed", False, e)

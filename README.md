@@ -54,7 +54,8 @@
 │   ├── baseline_text_nb.py         # 文本朴素贝叶斯基线
 │   ├── finetune_dialoguemmt.sh     # LoRA 训练脚本（基于 VideoLLaMA2 改造）
 │   ├── run_sub.sh / run_full3.sh   # 子集 / 全量 3 轮训练入口
-│   ├── run_auto.sh                 # 训练结束自动关机（失败保留现场）
+│   ├── run_auto.sh                 # 训练结束自动关机（失败保留现场；成功先打包等拉取）
+│   ├── pack_results.sh             # 把权重/评估记录/子集/日志打成 tar 供 scp 回传
 │   ├── eval_callback.py            # 逐条打印的评估回调
 │   ├── eval_dialoguemmt.py         # 离线评测
 │   ├── patch_eval.py               # 为 train.py 打评估钩子
@@ -69,6 +70,27 @@
 ```
 
 ## 快速开始
+
+### 训练产物自动回传（避免关机/释放丢权重）
+
+`run_auto.sh` 在训练成功后会：
+
+1. 调 `pack_results.sh` 把 `work_dirs/<OUT_NAME>/`、`<OUT_NAME>_eval.jsonl`、训练子集/评估集 json、日志打包成 tar，写到 `/root/autodl-tmp/dmmt/upload/`；
+2. 写 `READY` 标记，然后**最多等 20 分钟**（`HOLD_MINUTES` 可调）供本机 `scp`；
+3. 本机拉完后在服务器 `touch /root/autodl-tmp/dmmt/upload/ALLOW_SHUTDOWN` 立即关机；超时也会自动关机。
+
+重建流程（实例被释放后从零重来）：
+
+```bash
+# 0) 把 dialoguemmt_data.zip 和 scripts/ 传到 /root/dmmt
+# 1) 无卡模式：搭环境 + 下权重/视频 + 放数据（约 0.1 元/时）
+cd /root/dmmt && bash autodl.sh setup
+# 2) 切 GPU（单卡 A800 80G）：训练 2000 条 × 3 轮，每轮评估 150 条
+cd /root/dmmt && AUTO_SHUTDOWN=1 bash run_sub.sh 2000 3 150
+# 3) 本机拉回 tar 后通知关机
+scp -P <PORT> root@<HOST>:/root/autodl-tmp/dmmt/upload/*_results_*.tar .
+ssh -p <PORT> root@<HOST> 'touch /root/autodl-tmp/dmmt/upload/ALLOW_SHUTDOWN'
+```
 
 依赖 Linux + GPU（单卡 ≥ 48G 推荐；24G 需改帧数，属改设定），以及：
 

@@ -13,6 +13,12 @@
 #
 # 注意：AutoDL 是容器环境，shutdown 不一定可用。这里按顺序试三种，
 #       都失败会在日志里留下醒目提示，需要你手动去控制台关机。
+#
+# 成功跑完后不会立刻关机，而是：
+#   1) 调 pack_results.sh 把权重 / 评估记录打成 tar
+#   2) 等你本机 scp 拉完，执行 touch /root/autodl-tmp/dmmt/upload/ALLOW_SHUTDOWN
+#   3) 最多等 HOLD_MINUTES 分钟（默认 20），超时也自动关机
+# 这样即使实例之后被释放，权重在本机也有一份。
 # ===========================================================================
 set -u
 
@@ -48,8 +54,38 @@ if [ "$RC" -ne 0 ] && [ "${AUTO_SHUTDOWN_ON_FAIL:-0}" != "1" ]; then
   exit 0
 fi
 
-sleep 5
+# ---- 成功：先打包产物，再留出本机拉取窗口 ----
+if [ "$RC" -eq 0 ] && [ -f /root/dmmt/pack_results.sh ]; then
+  {
+    echo ""
+    echo "[auto] 开始打包产物 ..."
+  } >> "$LOG"
+  LOG="$LOG" bash /root/dmmt/pack_results.sh >> "$LOG" 2>&1
 
+  UPLOAD=/root/autodl-tmp/dmmt/upload
+  HOLD=${HOLD_MINUTES:-20}
+  if [ -f "$UPLOAD/READY" ] && [ "$HOLD" -gt 0 ]; then
+    {
+      echo ""
+      echo "[auto] 产物已就绪，等待本机拉取（最多 ${HOLD} 分钟）..."
+      echo "[auto] 拉取：scp -P <端口> root@<实例>:$UPLOAD/*_results_*.tar ."
+      echo "[auto] 拉完：ssh -p <端口> root@<实例> 'touch $UPLOAD/ALLOW_SHUTDOWN'"
+    } >> "$LOG"
+    WAITED=0
+    while [ "$WAITED" -lt $((HOLD * 60)) ]; do
+      [ -f "$UPLOAD/ALLOW_SHUTDOWN" ] && break
+      sleep 5
+      WAITED=$((WAITED + 5))
+    done
+    if [ -f "$UPLOAD/ALLOW_SHUTDOWN" ]; then
+      echo "[auto] 收到 ALLOW_SHUTDOWN，立即关机" >> "$LOG"
+    else
+      echo "[auto] 等待超时（${HOLD} 分钟），自动关机" >> "$LOG"
+    fi
+  fi
+fi
+
+sleep 5
 OK=0
 if command -v shutdown >/dev/null 2>&1; then
   if shutdown -h now >> "$LOG" 2>&1; then OK=1; echo "[auto] shutdown -h now 已发出" >> "$LOG"; fi
