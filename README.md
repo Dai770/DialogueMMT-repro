@@ -65,6 +65,9 @@
 ├── data/samples/
 │   ├── demo_unified_train.json     # 统一后的数据样例
 │   └── dialoguemmt_smoke.json      # 60 条冒烟集
+├── data/subset/
+│   ├── dialoguemmt_train_sub2000.json  # 分层抽样 2,000 条（seed=42，与结果一致）
+│   └── dialoguemmt_dev300.json         # 评估集候选 300 条（每轮评前 150 条）
 ├── results/eval_smoke300.jsonl     # 评测输出样例（逐条 gold / gen / parsed）
 └── weights/                        # LoRA 权重（见 weights/README.md）
 ```
